@@ -166,8 +166,12 @@ func (m VersionManager) InstallMultiple(ctx context.Context, versions []string) 
 	if err != nil {
 		return err
 	}
+	lockPath, err := m.LockPath()
+	if err != nil {
+		return err
+	}
 
-	deleteLock := lockfile.Write(installPath, m.Conf.Displayer)
+	deleteLock := lockfile.Write(lockPath, m.Conf.Displayer)
 	disableExit := lockfile.CleanAndExitOnInterrupt(deleteLock)
 	defer disableExit()
 	defer deleteLock()
@@ -185,6 +189,12 @@ func (m VersionManager) InstallMultiple(ctx context.Context, versions []string) 
 // (made lazy method : not always useful and allows flag override for root path).
 func (m VersionManager) InstallPath() (string, error) {
 	dirPath := filepath.Join(m.Conf.RootPath, m.FolderName)
+
+	return dirPath, os.MkdirAll(dirPath, fileperm.RWE)
+}
+
+func (m VersionManager) LockPath() (string, error) {
+	dirPath := filepath.Join(m.Conf.LockPath, m.FolderName)
 
 	return dirPath, os.MkdirAll(dirPath, fileperm.RWE)
 }
@@ -321,8 +331,12 @@ func (m VersionManager) Uninstall(requestedVersion string) error {
 	if err != nil {
 		return err
 	}
+	lockPath, err := m.LockPath()
+	if err != nil {
+		return err
+	}
 
-	deleteLock := lockfile.Write(installPath, m.Conf.Displayer)
+	deleteLock := lockfile.Write(lockPath, m.Conf.Displayer)
 	disableExit := lockfile.CleanAndExitOnInterrupt(deleteLock)
 	defer disableExit()
 	defer deleteLock()
@@ -377,8 +391,12 @@ func (m VersionManager) UninstallMultiple(versions []string) error {
 	if err != nil {
 		return err
 	}
+	lockPath, err := m.LockPath()
+	if err != nil {
+		return err
+	}
 
-	deleteLock := lockfile.Write(installPath, m.Conf.Displayer)
+	deleteLock := lockfile.Write(lockPath, m.Conf.Displayer)
 	disableExit := lockfile.CleanAndExitOnInterrupt(deleteLock)
 	defer disableExit()
 	defer deleteLock()
@@ -478,8 +496,12 @@ func (m VersionManager) installSpecificVersion(ctx context.Context, version stri
 
 		return nil
 	}
+	lockPath, err := m.LockPath()
+	if err != nil {
+		return err
+	}
 
-	deleteLock := lockfile.Write(installPath, m.Conf.Displayer)
+	deleteLock := lockfile.Write(lockPath, m.Conf.Displayer)
 	disableExit := lockfile.CleanAndExitOnInterrupt(deleteLock)
 	defer disableExit()
 	defer deleteLock()

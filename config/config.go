@@ -58,6 +58,7 @@ type Config struct {
 	remoteConfLoaded bool
 	RemoteConfPath   string
 	RootPath         string
+	LockPath         string
 	SkipInstall      bool
 	SkipSignature    bool
 	Tf               RemoteConfig
@@ -82,6 +83,7 @@ func DefaultConfig() (Config, error) {
 		Getenv:           EmptyGetenv,
 		remoteConfLoaded: true,
 		RootPath:         filepath.Join(userPath, defaultDirName),
+		LockPath:         filepath.Join(userPath, defaultDirName),
 		SkipInstall:      true,
 		Tf:               makeDefaultRemoteConfig(terraformurl.Hashicorp, terraformurl.Hashicorp),
 		Tg:               makeDefaultRemoteConfig(terragrunturl.Github, githuburl.Base),
@@ -137,6 +139,7 @@ func InitConfigFromEnv() (Config, error) {
 		GithubToken:      getenv.Fallback(envname.TenvToken, envname.TofuToken),
 		RemoteConfPath:   getenv(envname.TenvRemoteConf),
 		RootPath:         rootPath,
+		LockPath:         getenv.WithDefault(rootPath, envname.TenvLockPath),
 		SkipInstall:      !autoInstall,
 		Tf:               makeRemoteConfig(getenv, envname.TfRemoteURL, envname.TfListURL, envname.TfInstallMode, envname.TfListMode, terraformurl.Hashicorp, terraformurl.Hashicorp),
 		TfKeyPathOrURL:   getenv.WithDefault(terraformurl.PublicKey, envname.TfHashicorpPGPKey),
